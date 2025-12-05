@@ -931,7 +931,9 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
     /* Test if the size of the SDO is ok */
     if ((*m).len != 8)
     {
-        MSG_ERR(0x1A67, "Error size SDO", 0);
+        MSG_ERR(0x1A67, "Error size SDO. Expected 8 bytes, received: ", (*m).len);
+        MSG_ERR(0x1A67, "Sending SDO Abort SDOABT_GENERAL_ERROR (0x08000000)", 0);
+        MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
         failedSDO(d, CliServNbr, whoami, 0, 0, SDOABT_GENERAL_ERROR);
         return 0xFF;
     }
@@ -1004,6 +1006,9 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
             err = SDOtoLine(d, line, nbBytes, (*m).data + 1);
             if (err)
             {
+                MSG_ERR(0x1A67, "SDO error : Failed to store download segment data to line", line);
+                MSG_ERR(0x1A67, "Sending SDO Abort SDOABT_GENERAL_ERROR (0x08000000)", 0);
+                MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                 failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                 return 0xFF;
             }
@@ -1060,6 +1065,9 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
             err = SDOtoLine(d, line, nbBytes, (*m).data + 1);
             if (err)
             {
+                MSG_ERR(0x1A76, "SDO error : Failed to store upload segment data to line", line);
+                MSG_ERR(0x1A76, "Sending SDO Abort SDOABT_GENERAL_ERROR (0x08000000)", 0);
+                MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                 failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                 return 0xFF;
             }
@@ -1128,6 +1136,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
 
                 if (err)
                 {
+                    MSG_ERR(0x1A87, "Context: SDOtoLine failed for expedited download/upload", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1155,6 +1165,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                     err = setSDOlineRestBytes(d, line, nbBytes);
                     if (err)
                     {
+                        MSG_ERR(0x1A83, "Context: setSDOlineRestBytes failed", nbBytes);
+                        MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                         failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                         return 0xFF;
                     }
@@ -1212,6 +1224,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err                       = lineToSDO(d, line, 7, data + 1);
                 if (err)
                 {
+                    MSG_ERR(0x1A84, "Context: lineToSDO failed for segment transfer", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1225,6 +1239,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err                       = lineToSDO(d, line, nbBytes, data + 1);
                 if (err)
                 {
+                    MSG_ERR(0x1A85, "Context: lineToSDO failed for last segment", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1300,6 +1316,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err     = lineToSDO(d, line, nbBytes, data + 4);
                 if (err)
                 {
+                    MSG_ERR(0x1A86, "Context: lineToSDO failed for expedited upload", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1338,6 +1356,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err = SDOtoLine(d, line, nbBytes, (*m).data + 4);
                 if (err)
                 {
+                    MSG_ERR(0x1A87, "Context: SDOtoLine failed for expedited download/upload", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1362,6 +1382,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                     err = setSDOlineRestBytes(d, line, nbBytes);
                     if (err)
                     {
+                        MSG_ERR(0x1A83, "Context: setSDOlineRestBytes failed", nbBytes);
+                        MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                         failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                         return 0xFF;
                     }
@@ -1412,6 +1434,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err     = lineToSDO(d, line, 7, data + 1);
                 if (err)
                 {
+                    MSG_ERR(0x1A84, "Context: lineToSDO failed for segment transfer", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1428,6 +1452,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err     = lineToSDO(d, line, nbBytes, data + 1);
                 if (err)
                 {
+                    MSG_ERR(0x1A85, "Context: lineToSDO failed for last segment", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1474,6 +1500,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err     = lineToSDO(d, line, 7, data + 1);
                 if (err)
                 {
+                    MSG_ERR(0x1A84, "Context: lineToSDO failed for segment transfer", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1486,6 +1514,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err     = lineToSDO(d, line, nbBytes, data + 1);
                 if (err)
                 {
+                    MSG_ERR(0x1A85, "Context: lineToSDO failed for last segment", 0);
+                    MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
@@ -1678,6 +1708,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                         err     = lineToSDO(d, line, 7, data + 1);
                         if (err)
                         {
+                            MSG_ERR(0x1A84, "Context: lineToSDO failed for segment transfer", 0);
+                            MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                             failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                             return 0xFF;
                         }
@@ -1691,6 +1723,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                         err     = lineToSDO(d, line, nbBytes, data + 1);
                         if (err)
                         {
+                            MSG_ERR(0x1A85, "Context: lineToSDO failed for last segment", 0);
+                            MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                             failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                             return 0xFF;
                         }
@@ -1780,6 +1814,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                         err     = lineToSDO(d, line, 7, data + 1);
                         if (err)
                         {
+                            MSG_ERR(0x1A84, "Context: lineToSDO failed for segment transfer", 0);
+                            MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                             failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                             return 0xFF;
                         }
@@ -1793,6 +1829,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                         err     = lineToSDO(d, line, nbBytes, data + 1);
                         if (err)
                         {
+                            MSG_ERR(0x1A85, "Context: lineToSDO failed for last segment", 0);
+                            MSG_ERR(0x1A99, "SDO error : Sending SDOABT_GENERAL_ERROR (0x08000000)", 0);
                             failedSDO(d, CliServNbr, whoami, index, subIndex, SDOABT_GENERAL_ERROR);
                             return 0xFF;
                         }
@@ -1892,6 +1930,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                         err = SDOtoLine(d, line, 7, (*m).data + 1);
                         if (err)
                         {
+                            MSG_ERR(0x1A90, "SDO error : Block download - Failed to store segment data (SDOtoLine failed)", line);
+                            MSG_ERR(0x1A90, "Sending SDO Abort SDOABT_GENERAL_ERROR (0x08000000)", 0);
                             failedSDO(d,
                                       CliServNbr,
                                       whoami,
@@ -1930,6 +1970,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err = SDOtoLine(d, line, 7 - NbBytesNoData, d->transfers[line].tmpData + 1);
                 if (err)
                 {
+                    MSG_ERR(0x1A91, "SDO error : Block download end - Failed to store last segment data (SDOtoLine failed)", line);
+                    MSG_ERR(0x1A91, "Sending SDO Abort SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d,
                               CliServNbr,
                               whoami,
@@ -2026,6 +2068,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                         err = SDOtoLine(d, line, 7, (*m).data + 1);
                         if (err)
                         {
+                            MSG_ERR(0x1A90, "SDO error : Block download - Failed to store segment data (SDOtoLine failed)", line);
+                            MSG_ERR(0x1A90, "Sending SDO Abort SDOABT_GENERAL_ERROR (0x08000000)", 0);
                             failedSDO(d,
                                       CliServNbr,
                                       whoami,
@@ -2061,6 +2105,8 @@ UNS8 proceedSDO(CO_Data* d, Message* m)
                 err = SDOtoLine(d, line, 7 - NbBytesNoData, d->transfers[line].tmpData + 1);
                 if (err)
                 {
+                    MSG_ERR(0x1A92, "SDO error : Block upload end - Failed to store last segment data (SDOtoLine failed)", line);
+                    MSG_ERR(0x1A92, "Sending SDO Abort SDOABT_GENERAL_ERROR (0x08000000)", 0);
                     failedSDO(d,
                               CliServNbr,
                               whoami,

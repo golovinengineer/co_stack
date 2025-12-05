@@ -102,6 +102,8 @@ UNS32 _getODentry(CO_Data* d,
 
     if (pDestData == 0)
     {
+        MSG_ERR(0x2B31, "SDO error : Destination data pointer is NULL", wIndex);
+        MSG_ERR(0x2B31, "Sending SDO Abort SDOABT_GENERAL_ERROR (0x08000000)", bSubindex);
         return SDOABT_GENERAL_ERROR;
     }
 
